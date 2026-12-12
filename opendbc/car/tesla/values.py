@@ -107,6 +107,19 @@ class CarControllerParams:
   JERK_LIMIT_MAX = 4.9  # m/s^3, ACC faults at 5.0
   JERK_LIMIT_MIN = -4.9  # m/s^3, ACC faults at 5.0
 
+  # DAS_setSpeed = v_ego + SET_SPEED_HORIZON * accel + bias(accel).
+  # The horizon term is the speed change the command would produce over this many seconds.
+  SET_SPEED_HORIZON = 1.0  # s
+  # Extra set-speed offset (m/s) against commanded accel (m/s^2). The car coasts when the
+  # set-speed error is small, and a deceleration is sent with DAS_accelMax of 0, so coasting
+  # stays inside the allowed window. The horizon term vanishes as accel approaches 0, which
+  # is why a longer horizon does not make the car follow commands in about [-0.4, 0].
+  # This offset lowers DAS_setSpeed through that band so the car sits on DAS_accelMin
+  # instead of coasting, then returns to 0 once the horizon term is already large.
+  # It is 0 at 0 m/s^2, so a hold does not command regen. Tune SET_SPEED_BIAS_V on the car.
+  SET_SPEED_BIAS_BP = [-1.0, -0.4, -0.1, 0.0]  # m/s^2
+  SET_SPEED_BIAS_V = [0.0, -0.5, -0.5, 0.0]  # m/s
+
 
 class TeslaSafetyFlags(IntFlag):
   LONG_CONTROL = 1

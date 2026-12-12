@@ -1,3 +1,5 @@
+import numpy as np
+
 from opendbc.car.common.conversions import Conversions as CV
 from opendbc.car.tesla.values import CANBUS, CarControllerParams
 
@@ -17,7 +19,9 @@ class TeslaCAN:
     return self.packer.make_can_msg("DAS_steeringControl", CANBUS.party, values)
 
   def create_longitudinal_command(self, acc_state, accel, counter, v_ego, active):
-    set_speed = min(max(v_ego + 2 * accel, 0) * CV.MS_TO_KPH, 400)
+    bias = float(np.interp(accel, CarControllerParams.SET_SPEED_BIAS_BP, CarControllerParams.SET_SPEED_BIAS_V))
+    speed_delta = CarControllerParams.SET_SPEED_HORIZON * accel + bias
+    set_speed = min(max(v_ego + speed_delta, 0) * CV.MS_TO_KPH, 400)
 
     values = {
       "DAS_setSpeed": set_speed,
