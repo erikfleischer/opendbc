@@ -106,6 +106,10 @@ class CarControllerParams:
   ACCEL_MIN = -3.48  # m/s^2
   JERK_LIMIT_MAX = 4.9  # m/s^3, ACC faults at 5.0
   JERK_LIMIT_MIN = -4.9  # m/s^3, ACC faults at 5.0
+  # Jerk floor at zero accel. It scales to JERK_LIMIT_MIN / JERK_LIMIT_MAX at ACCEL_MIN / ACCEL_MAX.
+  JERK_FLOOR_MIN = -1.0  # m/s^3
+  JERK_FLOOR_MAX = 1.0  # m/s^3
+  LONG_CONTROL_STEP = 4  # longitudinal command period, in control frames
 
   # DAS_setSpeed = v_ego + SET_SPEED_HORIZON * accel + bias(accel).
   # The horizon term is the speed change the command would produce over this many seconds.
